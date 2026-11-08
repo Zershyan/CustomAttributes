@@ -3,17 +3,29 @@
     "name": "自定义属性",
     "ename": "Custom Attributes",
     "modid": "customattributes",
+    "classId": "32585",
     "cfprojectid": "1784731",
-    "status": "待审核",
+    "status": "已通过（编辑待审核）",
+    "entryUrl": "https://www.mcmod.cn/class/32585.html",
     "verifyList": "https://www.mcmod.cn/verify.html?selfonly=1&order=createtime",
     "submissions": [
       {
         "submittedAt": "2026-11-05",
-        "note": "首次提交（NeoForge 1.21.1）"
+        "kind": "add",
+        "note": "首次提交（NeoForge 1.21.1）",
+        "result": "2026-11-06 审核通过"
       },
       {
         "submittedAt": "2026-11-06",
-        "note": "补充 1.20.1 / Forge 支持、版本依赖与配置路径差异；因原条目仍待审核无法编辑，本次为重新提交，列表中将出现两条同名条目，需要撤回其一或等审核合并"
+        "kind": "add",
+        "note": "误用 submit.py 重新提交，产生重复条目，已于 2026-11-08 撤回",
+        "result": "已撤回"
+      },
+      {
+        "submittedAt": "2026-11-08",
+        "kind": "edit",
+        "note": "改用 edit.py 编辑条目 32585：补充 Forge 1.20.1、版本依赖段、两版配置路径差异与白名单数量说明",
+        "result": "审核中"
       }
     ]
   }
