@@ -2,6 +2,7 @@ package io.zershyan.customattributes.attribute;
 
 import io.zershyan.customattributes.registry.CustomAttributesAttachments;
 import io.zershyan.customattributes.registry.CustomAttributesPackets;
+import io.zershyan.customattributes.registry.attachment.AttributeTargets;
 import io.zershyan.customattributes.registry.config.ServerConfig;
 import io.zershyan.customattributes.registry.packet.AttributeListPacket;
 import io.zershyan.customattributes.registry.packet.AttributeUpdatePacket;
@@ -42,7 +43,7 @@ public final class AttributeManager {
 
     /** 打开界面：订阅该玩家并下发完整列表。 */
     public static void open(ServerPlayer player) {
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         if (targets == null) {
             return;
         }
@@ -100,7 +101,7 @@ public final class AttributeManager {
 
     /** 结构变了就整表重发：客户端据此增删行，比逐条增量简单且不会残留。 */
     private static void resync(ServerPlayer player, Watch watch) {
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         if (targets == null) {
             return;
         }
@@ -117,7 +118,7 @@ public final class AttributeManager {
      * 给打开了界面的玩家推送变化。未订阅的玩家只做前两件，不产生任何网络流量。
      */
     private static void enforcePlayer(ServerPlayer player, Watch watch) {
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         if (targets == null) {
             return;
         }
@@ -181,11 +182,11 @@ public final class AttributeManager {
     }
 
     /** 名单变化后，把已经不再允许调整的属性上的目标与修饰器一起清掉，避免数值被无声地钉住。 */
-    private static void dropUnavailable(ServerPlayer player, Map<ResourceLocation, Double> targets) {
+    private static void dropUnavailable(ServerPlayer player, AttributeTargets targets) {
         if (targets.isEmpty()) {
             return;
         }
-        targets.keySet().removeIf(id -> {
+        targets.removeIf(id -> {
             if (RangeRules.isAllowed(id)) {
                 return false;
             }
@@ -233,7 +234,7 @@ public final class AttributeManager {
         if (instance == null) {
             return;
         }
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         if (targets == null) {
             return;
         }
@@ -255,7 +256,7 @@ public final class AttributeManager {
     }
 
     private static void syncNow(ServerPlayer player, Watch watch, ResourceLocation id,
-                                AttributeInstance instance, double defaultValue, Map<ResourceLocation, Double> targets) {
+                                AttributeInstance instance, double defaultValue, AttributeTargets targets) {
         if (!watch.entries.containsKey(id)) {
             return;
         }
@@ -268,7 +269,7 @@ public final class AttributeManager {
         sendTo(player, new AttributeUpdatePacket(entry));
     }
 
-    private static List<AttributeEntry> buildEntries(ServerPlayer player, Map<ResourceLocation, Double> targets) {
+    private static List<AttributeEntry> buildEntries(ServerPlayer player, AttributeTargets targets) {
         if (!ServerConfig.isEnabled()) {
             return List.of();
         }
@@ -294,7 +295,7 @@ public final class AttributeManager {
 
     /** 玩家存档里的目标值；拿不到附件时返回 null，调用方直接放弃本次处理。 */
     @Nullable
-    private static Map<ResourceLocation, Double> targetsOf(ServerPlayer player) {
+    private static AttributeTargets targetsOf(ServerPlayer player) {
         if (player instanceof IAttachmentHolder holder) {
             return holder.getData(CustomAttributesAttachments.TARGETS);
         }
