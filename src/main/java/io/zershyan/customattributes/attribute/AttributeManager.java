@@ -1,7 +1,9 @@
 package io.zershyan.customattributes.attribute;
 
 import io.zershyan.customattributes.registry.CustomAttributesAttachments;
-import io.zershyan.customattributes.registry.config.ServerConfig;import io.zershyan.customattributes.registry.packet.AttributeListPacket;
+import io.zershyan.customattributes.registry.attachment.AttributeTargets;
+import io.zershyan.customattributes.registry.config.ServerConfig;
+import io.zershyan.customattributes.registry.packet.AttributeListPacket;
 import io.zershyan.customattributes.registry.packet.AttributeUpdatePacket;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -106,7 +108,7 @@ public final class AttributeManager {
      * 给打开了界面的玩家推送变化。未订阅的玩家只做前两件，不产生任何网络流量。
      */
     private static void enforcePlayer(ServerPlayer player, Watch watch) {
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         dropUnavailable(player, targets);
 
         for (Target target : targets()) {
@@ -167,11 +169,11 @@ public final class AttributeManager {
     }
 
     /** 名单变化后，把已经不再允许调整的属性上的目标与修饰器一起清掉，避免数值被无声地钉住。 */
-    private static void dropUnavailable(ServerPlayer player, Map<ResourceLocation, Double> targets) {
+    private static void dropUnavailable(ServerPlayer player, AttributeTargets targets) {
         if (targets.isEmpty()) {
             return;
         }
-        targets.keySet().removeIf(id -> {
+        targets.removeIf(id -> {
             if (RangeRules.isAllowed(id)) {
                 return false;
             }
@@ -223,7 +225,7 @@ public final class AttributeManager {
         RangeRules.reload();
         double defaultValue = defaultValueOf(holder);
         ValueRange range = currentRange(instance, id, defaultValue);
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         if (range != null) {
             if (reset) {
                 targets.remove(id);
@@ -257,7 +259,7 @@ public final class AttributeManager {
             return List.of();
         }
         List<AttributeEntry> entries = new ArrayList<>();
-        Map<ResourceLocation, Double> targets = targetsOf(player);
+        AttributeTargets targets = targetsOf(player);
         for (Target target : targets()) {
             AttributeInstance instance = player.getAttribute(target.holder);
             if (instance == null) {
@@ -277,7 +279,7 @@ public final class AttributeManager {
         return RangeRules.rangeOf(instance, id, defaultValue, AttributeAdjustments.unadjustedValue(instance)).orElse(null);
     }
 
-    private static Map<ResourceLocation, Double> targetsOf(ServerPlayer player) {
+    private static AttributeTargets targetsOf(ServerPlayer player) {
         return player.getData(CustomAttributesAttachments.TARGETS);
     }
 
